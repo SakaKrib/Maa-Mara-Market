@@ -15,6 +15,15 @@ import DHL from "../../../../../src/assets/partnaship/DHL.png";
 import FedEx from "../../../../../src/assets/partnaship/fedex.png";
 import WellsFargo from "../../../../../src/assets/partnaship/wellfargo.jpeg";
 import { useAuth } from "../../../../cmponents/Auth/AuthContext/Context";
+import { useCurrency } from "../../Customer/DesktopView/Main/Currency/CurrencyContext";
+
+// Shown in the footer for whichever currency the shopper picked in the header.
+const CURRENCY_REGIONS = {
+  KES: { flag: "🇰🇪", region: "Kenya" },
+  USD: { flag: "🇺🇸", region: "United States" },
+  EUR: { flag: "🇪🇺", region: "Europe" },
+  GBP: { flag: "🇬🇧", region: "United Kingdom" },
+};
 import api from "../../../../Services/Api";
 import { useSiteContact, phoneHref, mailHref } from "../../../../Services/siteContent";
 import AppSnackbar from "../../../../../components/ui/app-snackbar";
@@ -22,6 +31,8 @@ import "./footer.css";
 
 const Footer = () => {
   const year = new Date().getFullYear();
+  const { currency = "KES" } = useCurrency() || {};
+  const regionInfo = CURRENCY_REGIONS[currency] || { flag: "", region: currency };
   const contact = useSiteContact();
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
@@ -186,7 +197,7 @@ const Footer = () => {
 
         <div className="mm-footer-bottom">
           <span>© {year} Maa Mara Market. All rights reserved.</span>
-          <div><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><span>Kenya · English</span><span>KES</span></div>
+          <div><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><span>{regionInfo.flag} {regionInfo.region} · English</span><span>{currency}</span></div>
         </div>
       </div>
 
