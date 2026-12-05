@@ -14,10 +14,12 @@ function androidOpenInAppUrl(fallbackUrl) {
   return `intent://${host}${pathname}${search}${hash}#Intent;scheme=https;package=${ANDROID_PACKAGE}${fallback};end`;
 }
 
+// Phones and tablets only: Android Chrome (the only browser that can report an installed
+// app) and any iPhone/iPad browser, Safari included, which gets the App Store link.
 function isMobileChrome() {
   if (typeof navigator === "undefined") return false;
   const ua = navigator.userAgent || "";
-  return /Android.*Chrome\//i.test(ua) || /(?:iPhone|iPad|iPod).*CriOS\//i.test(ua);
+  return /Android.*Chrome\//i.test(ua) || /(?:iPhone|iPad|iPod)/i.test(ua);
 }
 
 function isInstalledWebApp() {

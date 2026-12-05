@@ -4,12 +4,35 @@ import { chevronDownOutline, chevronForwardOutline } from "ionicons/icons";
 import { Baby, Dumbbell, Gem, Heart, Shirt, Sparkles, Users, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useCategories } from "./SectionHook";
+import { useCollections } from "../../../../../Services/siteContent";
+
+const NewBadge = ({ small = false }) => (
+  <span className={`mm-new-badge${small ? " mm-new-badge--small" : ""}`}>New</span>
+);
 
 const CategoryNavigation = () => {
   const { data, loading } = useCategories();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [activeDepartment, setActiveDepartment] = useState(null);
+  const { collections } = useCollections(open);
+
+  // Real "new" flags from the server: an item added recently that customers can buy.
+  const { newByCollection, newByCategory, newBySubcategory } = useMemo(() => {
+    const byCollection = {};
+    const byCategory = new Map();
+    const bySubcategory = new Map();
+    (collections || []).forEach((collection) => {
+      byCollection[collection.key] = Boolean(collection.is_new);
+      (collection.categories || []).forEach((category) => {
+        if (category.new_count > 0) byCategory.set(category.id, true);
+        (category.subcategories || []).forEach((sub) => {
+          if (sub.new_count > 0) bySubcategory.set(sub.id, true);
+        });
+      });
+    });
+    return { newByCollection: byCollection, newByCategory: byCategory, newBySubcategory: bySubcategory };
+  }, [collections]);
 
   const departments = useMemo(() => {
     const section =
@@ -26,11 +49,11 @@ const CategoryNavigation = () => {
   };
 
   const quickLinks = [
-    { label: "Women", icon: Shirt, terms: ["women", "fashion"] },
-    { label: "Men", icon: Users, terms: ["men", "fashion"] },
-    { label: "Children", icon: Baby, terms: ["children", "kids"] },
-    { label: "Sports", icon: Dumbbell, terms: ["sport", "outdoor"] },
-    { label: "Unisex", icon: Sparkles, terms: ["unisex"] },
+    { key: "women", label: "Women", icon: Shirt, terms: ["women", "fashion"] },
+    { key: "men", label: "Men", icon: Users, terms: ["men", "fashion"] },
+    { key: "children", label: "Children", icon: Baby, terms: ["children", "kids"] },
+    { key: "sports", label: "Sports", icon: Dumbbell, terms: ["sport", "outdoor"] },
+    { key: "unisex", label: "Unisex", icon: Sparkles, terms: ["unisex"] },
   ];
 
   const activateQuickLink = (terms) => {
@@ -57,10 +80,11 @@ const CategoryNavigation = () => {
           </button>
 
           <nav className="mm-category-links" aria-label="Product categories">
-            {quickLinks.map(({ label, icon: Icon, terms }) => (
+            {quickLinks.map(({ key, label, icon: Icon, terms }) => (
               <button type="button" key={label} onClick={() => activateQuickLink(terms)} className="mm-category-link">
                 <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                 <span>{label}</span>
+                {newByCollection[key] && <NewBadge small />}
               </button>
             ))}
             {departments.slice(0, 2).map((department) => (
@@ -106,7 +130,9 @@ const CategoryNavigation = () => {
                         if (!department.categories?.length) navigate("/filter-category");
                       }}
                     >
-                      <span className="flex items-center gap-2"><Gem size={16} strokeWidth={1.8} aria-hidden="true" />{department.name}</span>
+                      <span className="flex items-center gap-2"><Gem size={16} strokeWidth={1.8} aria-hidden="true" />{department.name}
+                        {(department.categories || []).some((category) => newByCategory.get(category.id)) && <NewBadge small />}
+                      </span>
                       <IonIcon icon={chevronForwardOutline} />
                     </button>
                   ))}
@@ -118,6 +144,7 @@ const CategoryNavigation = () => {
                       <button type="button" onClick={() => goToCategory(category.id)} className="mm-category-title flex items-center gap-2">
                         <Heart size={14} strokeWidth={1.8} aria-hidden="true" />
                         {category.name}
+                        {newByCategory.get(category.id) && <NewBadge small />}
                       </button>
                       <ul>
                         {(category.subcategories || []).slice(0, 8).map((subcategory) => (
@@ -127,6 +154,7 @@ const CategoryNavigation = () => {
                               navigate(`/subcategory/${subcategory.id}/products`);
                             }}>
                               {subcategory.name}
+                              {newBySubcategory.get(subcategory.id) && <NewBadge small />}
                             </button>
                           </li>
                         ))}

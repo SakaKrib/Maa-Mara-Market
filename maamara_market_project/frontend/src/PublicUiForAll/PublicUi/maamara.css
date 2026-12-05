@@ -6961,3 +6961,8 @@ h1,h2,h3,h4{font-family:'regular','Poppins',Arial,sans-serif}
   color: #fff;
 }
 .mm-shop-page-button:disabled { cursor: not-allowed; opacity: .45; }
+
+/* "New" badge: used by the phone drawer and the desktop category navigation. */
+.mm-new-badge{display:inline-flex;align-items:center;flex:0 0 auto;margin-left:6px;padding:3px 8px;border-radius:999px;background:var(--blue,#2563eb);color:#fff;font-size:10px;font-weight:700;line-height:1;letter-spacing:.02em;vertical-align:middle}
+.mm-new-badge--small{padding:2px 6px;font-size:9px}
+.mm-category-link .mm-new-badge,.mm-department-list .mm-new-badge,.mm-category-title .mm-new-badge,.mm-category-column li button .mm-new-badge{margin-left:6px}

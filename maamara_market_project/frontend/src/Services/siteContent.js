@@ -53,10 +53,13 @@ let collectionsCache = null;
 let collectionsRequest = null;
 
 /** Collections menu (Women, Men, Sports, Children, Unisex) with real "new" flags. */
-export function useCollections() {
+// `refreshKey`: pass a value that turns true when a menu opens so the "new" flags are
+// re-read then (an app or tab left open for hours would otherwise keep stale badges).
+export function useCollections(refreshKey = true) {
   const [state, setState] = useState({ collections: collectionsCache || [], loading: !collectionsCache });
 
   useEffect(() => {
+    if (!refreshKey && collectionsCache) return undefined;
     let active = true;
     collectionsRequest = collectionsRequest || api.get("/api/collections/")
       .then((response) => response.data?.collections || [])
@@ -68,7 +71,7 @@ export function useCollections() {
       setState({ collections: list || collectionsCache || [], loading: false });
     });
     return () => { active = false; };
-  }, []);
+  }, [refreshKey]);
 
   return state;
 }

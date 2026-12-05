@@ -83,7 +83,7 @@ const DrawerFooterLink = ({ to, href, icon: Icon, onClick, children }) => {
 
 const MobileNavigationDrawer = ({ open, onClose, nativeApp = false }) => {
   const { data, loading } = useCategories();
-  const { collections: serverCollections } = useCollections();
+  const { collections: serverCollections } = useCollections(open);
   const contact = useSiteContact();
   const navigate = useNavigate();
   const { isAuthenticated, user, logout } = useAuth();
