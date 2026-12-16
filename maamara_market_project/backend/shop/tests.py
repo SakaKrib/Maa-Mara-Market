@@ -277,6 +277,13 @@ class ProductFilterOrganicAndSearchTests(TestCase):
         self.assertEqual(res.status_code, 200)
         return {row["id"] for row in res.json()["results"]}
 
+    def test_api_prefixed_routes_work(self):
+        # The production proxy only forwards /api/*, so the app calls these.
+        from rest_framework.test import APIClient
+
+        self.assertEqual(APIClient().get("/api/filter-products/").status_code, 200)
+        self.assertEqual(APIClient().get("/api/filters/").status_code, 200)
+
     def test_section_name_filters_organic_section(self):
         self.assertEqual(self.get(section_name="organic"), {self.organic.id, self.other_organic.id})
         self.assertEqual(self.get(sections=str(self.organic_section.id)), {self.organic.id, self.other_organic.id})

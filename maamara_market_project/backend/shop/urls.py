@@ -37,6 +37,9 @@ urlpatterns = [
     path("api/vendor/history/timeline/", VendorHistoryTimelineView.as_view(), name="vendor-history-timeline"),
     path("filters/", filters_view, name="filters"),
     path("filter-products/", products_view, name="products"),
+    # The production proxy forwards only /api/* to Django, so the app must use these.
+    path("api/filters/", filters_view, name="api-filters"),
+    path("api/filter-products/", products_view, name="api-products"),
     path("api/brands/", list_brands, name="list_brands"),
     path("api/brands/<int:brand_id>/categories/", brand_categories, name="brand-categories"),
     path("api/discovery/", discovery_feed, name="discovery-feed"),

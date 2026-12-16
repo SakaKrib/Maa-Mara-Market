@@ -69,7 +69,7 @@ const BrandPage = () => {
     if (minPrice !== "" && Number.isFinite(Number(minPrice))) params.min_price = minPrice;
     if (maxPrice !== "" && Number.isFinite(Number(maxPrice))) params.max_price = maxPrice;
 
-    api.get("/filter-products/", { params, signal: controller.signal })
+    api.get("/api/filter-products/", { params, signal: controller.signal })
       .then(({ data }) => {
         if (!controller.signal.aborted) {
           setProducts(Array.isArray(data) ? data : (data.results || []));

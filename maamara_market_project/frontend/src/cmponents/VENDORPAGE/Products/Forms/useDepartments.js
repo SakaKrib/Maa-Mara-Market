@@ -150,7 +150,7 @@ export const useDepartments = () => {
   useEffect(() => {
     const controller = new AbortController();
 
-    api.get("/filters/", { signal: controller.signal })
+    api.get("/api/filters/", { signal: controller.signal })
       .then((response) => {
         const sections = response.data?.sections;
         if (!Array.isArray(sections) || sections.length === 0) return;

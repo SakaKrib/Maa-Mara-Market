@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../../../../../../Services/Api";
-const endpoint = (path) => path;
+const endpoint = (path) => `/api${path}`;
 
 const buildProductsUrl = (selectedFilters, page = 1, fixed = {}) => {
   const params = new URLSearchParams();

@@ -96,7 +96,7 @@ export default function EmailCampaignManager() {
     const loadCatalog = async () => {
       setCatalogLoading(true); setCatalogNotice("");
       const results = await Promise.allSettled([
-        api.get("/filter-products/?perPage=100"),
+        api.get("/api/filter-products/?perPage=100"),
         api.get("/api/banners-list/"),
       ]);
       if (!active) return;
