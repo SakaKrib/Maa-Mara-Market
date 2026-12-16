@@ -151,5 +151,6 @@ class CollectionsView(APIView):
             total = sum(c["new_count"] for c in categories)
             out.append({"key": key, "label": label, "is_new": total > 0, "new_count": total, "categories": categories})
         response = Response({"new_window_days": new_window_days(), "collections": out})
-        response["Cache-Control"] = "public, max-age=120"
+        # "New" flags must never be served stale by a browser or CDN.
+        response["Cache-Control"] = "no-store"
         return response

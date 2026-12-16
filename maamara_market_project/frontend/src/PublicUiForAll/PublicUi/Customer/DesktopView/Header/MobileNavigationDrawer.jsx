@@ -306,7 +306,7 @@ const MobileNavigationDrawer = ({ open, onClose, nativeApp = false }) => {
                       <span className="flex items-center gap-3">
                         <Icon size={19} strokeWidth={1.8} />
                         {collection.label}
-                        {collection.is_new && <span className="mm-new-badge">New</span>}
+                        {collection.new_count > 0 && <span className="mm-new-badge">New</span>}
                       </span>
                       <ChevronDown size={18} className={isOpen ? "rotate-180" : ""} />
                     </button>

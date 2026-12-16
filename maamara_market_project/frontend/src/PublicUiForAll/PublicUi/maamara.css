@@ -4087,6 +4087,12 @@ h1,h2,h3,h4{font-family:'regular','Poppins',Arial,sans-serif}
   .mm-mobile-category-list--collections .mm-mobile-category,.mm-mobile-category-list--collections .mm-mobile-subcategory{gap:8px;overflow-wrap:anywhere}
   .mm-new-badge{display:inline-flex;align-items:center;flex:0 0 auto;padding:3px 8px;border-radius:999px;background:var(--blue,#2563eb);color:#fff;font-size:10px;font-weight:700;line-height:1;letter-spacing:.02em}
   .mm-new-badge--small{padding:2px 6px;font-size:9px}
+  /* Collections: one vertical column inside the drawer, never wider than it (web and app). */
+  .mm-mobile-drawer-nav,.mm-mobile-drawer-section,.mm-mobile-department{min-width:0;max-width:100%;box-sizing:border-box;overflow-x:hidden}
+  .mm-mobile-category-list--collections{box-sizing:border-box;width:100%;max-width:100%;min-width:0;display:block;overflow-x:hidden}
+  .mm-mobile-category-list--collections>div{min-width:0;max-width:100%}
+  .mm-mobile-category-list--collections .mm-mobile-category,.mm-mobile-category-list--collections .mm-mobile-subcategory{box-sizing:border-box;width:100%;max-width:100%;min-width:0;flex-wrap:wrap;white-space:normal;word-break:break-word}
+  .mm-mobile-category-list--collections .mm-new-badge{margin-left:0}
 }
 
 
