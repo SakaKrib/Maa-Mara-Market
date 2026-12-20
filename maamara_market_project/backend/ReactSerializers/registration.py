@@ -6,6 +6,7 @@ compatible with the existing frontend.
 """
 from __future__ import annotations
 
+from core.bot_protection import protect, require_human
 import logging
 import secrets
 import string
@@ -52,6 +53,7 @@ from core.public_urls import frontend_base
 @csrf_protect
 @permission_classes([AllowAny])
 @transaction.atomic
+@protect("signup")
 def register(request):
     if request.method != "POST":
         return JsonResponse(
@@ -279,6 +281,7 @@ def verify_otp_register_otp(request):
 @csrf_protect
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@protect("resend_otp")
 def resend_otp_register_otp(request):
     email = _clean(request.data.get("email"), lower=True)
     if not email:

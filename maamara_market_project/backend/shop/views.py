@@ -31,6 +31,8 @@ from order.Base import IsVendor
 from rest_framework.exceptions import PermissionDenied
 import uuid
 import bleach # type: ignore
+from core.bot_protection import protect, require_human
+from core.bot_protection import MethodScopedThrottleMixin, limit_methods
 
 
 
@@ -143,12 +145,13 @@ CHAT_UPLOAD_ALLOWED_EXTENSIONS = {
 }
 
 
-class FileUploadView(APIView):
+class FileUploadView(MethodScopedThrottleMixin, APIView):
     """Signed-in users only; images, PDF and text up to 5 MB.
 
     Active content (html, svg, js) is rejected because uploads are served
     from the site's own origin.
     """
+    throttle_scope = "uploads"
 
     permission_classes = [permissions.IsAuthenticated]
     throttle_classes = [UserRateThrottle]
@@ -627,6 +630,7 @@ class BlogPostViewSet(viewsets.ModelViewSet):
 
     # 💬 POST /api/blogs/{id}/comment/
     @action(detail=True, methods=['post'], permission_classes=[IsAuthenticatedOrVisitor])
+    @limit_methods("comments")
     def comment(self, request, pk=None):
         from uuid import uuid4
 
@@ -1448,7 +1452,8 @@ def item_marketplace_context(request, pk):
 # vendor ratings
 import uuid
 
-class VendorRatingView(APIView):
+class VendorRatingView(MethodScopedThrottleMixin, APIView):
+    throttle_scope = "reviews"
     permission_classes = [AllowAny]
 
     def post(self, request, vendor_id):
@@ -1865,6 +1870,7 @@ def career_vacancy_detail_api(request, pk):
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticatedOrVisitor])
+@protect("careers")
 def apply_for_job_api(request):
     serializer = JobApplicationSerializer(data=request.data)
     if serializer.is_valid():

@@ -356,10 +356,29 @@ REST_FRAMEWORK = {
         "anon": "300/min",
         "user": "600/min",
         "social_auth": "10/min",
+        # Per-action limits for abuse-prone endpoints (see core/bot_protection.py).
+        "messages": "30/min",
+        "reviews": "10/hour",
+        "uploads": "30/hour",
+        "orders": "20/hour",
+        "reports": "20/hour",
+        "comments": "20/hour",
     },
 }
 
 RATE_LIMITS_ENABLED = env.bool("RATE_LIMITS_ENABLED", default=True)
+
+# Cloudflare Turnstile ("humans only"). Completely OFF until the secret key is set.
+TURNSTILE_SECRET_KEY = (get_env_value("TURNSTILE_SECRET_KEY", "") or "").strip()
+TURNSTILE_ALLOWED_HOSTNAMES = [
+    h.strip().lower() for h in (get_env_value("TURNSTILE_ALLOWED_HOSTNAMES", "") or "").split(",") if h.strip()
+]
+# false (default): block with 503 if Cloudflare cannot be reached. true: let people through.
+TURNSTILE_FAIL_OPEN = env.bool("TURNSTILE_FAIL_OPEN", default=False)
+LOGIN_CAPTCHA_AFTER_FAILURES = env.int("LOGIN_CAPTCHA_AFTER_FAILURES", default=3)
+LOGIN_CAPTCHA_WINDOW_SECONDS = env.int("LOGIN_CAPTCHA_WINDOW_SECONDS", default=900)
+MPESA_PROMPTS_PER_PHONE = env.int("MPESA_PROMPTS_PER_PHONE", default=4)
+MPESA_PROMPT_WINDOW_SECONDS = env.int("MPESA_PROMPT_WINDOW_SECONDS", default=600)
 
 if env.bool("USE_REDIS_CACHE", default=False):
     CACHES = {

@@ -1,5 +1,6 @@
 import axios from "axios";
 import { Capacitor } from "@capacitor/core";
+import { getTurnstileToken, turnstileEnabled } from "./turnstile";
 
 // Keep the API host in build configuration rather than hard-coding it here.
 // Native builds must provide VITE_API_URL; website builds remain same-origin.
@@ -148,9 +149,33 @@ export const resolveAnalyticsVisitorIdentity = (serverIssuedId = "") => {
 
 export const getAnalyticsVisitorIdentity = () => analyticsVisitorIdentity;
 
-api.interceptors.request.use((config) => {
+// POST endpoints that need a Cloudflare Turnstile token, and the action each
+// token is bound to (the backend checks the action matches).
+const TURNSTILE_ACTIONS = [
+  [/\/api\/register\/?$/, "signup"],
+  [/\/api\/resend-otp(?:-vendor)?\/?$/, "resend_otp"],
+  [/\/api\/password-reset\/?$/, "password_reset"],
+  [/\/api\/account\/deletion-request\/?$/, "account_deletion"],
+  [/\/api\/support\/inbox\/?$/, "support"],
+  [/\/api\/newsletter\/subscribe\/?$/, "newsletter"],
+  [/\/api\/careers\/apply\/?$/, "careers"],
+  [/\/api\/vendor-request\/?$/, "vendor_application"],
+  [/\/api\/mpesa\/stk-push\/?$/, "mpesa_stk"],
+];
+const turnstileActionFor = (url) => TURNSTILE_ACTIONS.find(([pattern]) => pattern.test(url))?.[1] || null;
+const setHeader = (config, name, value) => {
+  if (config.headers && typeof config.headers.set === "function") config.headers.set(name, value);
+  else config.headers = { ...(config.headers || {}), [name]: value };
+};
+
+api.interceptors.request.use(async (config) => {
   const url = String(config.url || "");
   const method = String(config.method || "get").toLowerCase();
+
+  if (method === "post" && turnstileEnabled()) {
+    const action = turnstileActionFor(url);
+    if (action) setHeader(config, "X-Turnstile-Token", await getTurnstileToken(action));
+  }
 
   if (visitorIdentity && /\/api\/(user-visitor-notifications|user-visitor-activity)\/?$/.test(url)) {
     config.params = { ...(config.params || {}), visitor_id: visitorIdentity };
@@ -195,6 +220,22 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+
+    // The server asked for a human check (for example login after repeated
+    // failures): solve it once, then repeat the request with the token.
+    const payload = error.response?.data;
+    if (
+      originalRequest && !originalRequest._turnstileRetried && turnstileEnabled() &&
+      error.response?.status === 403 && payload?.captcha_required && payload?.action
+    ) {
+      originalRequest._turnstileRetried = true;
+      try {
+        setHeader(originalRequest, "X-Turnstile-Token", await getTurnstileToken(payload.action));
+        return api(originalRequest);
+      } catch {
+        return Promise.reject(error);
+      }
+    }
 
     if (!error.response || !originalRequest) {
       return Promise.reject(error);

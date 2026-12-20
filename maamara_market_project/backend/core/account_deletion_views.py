@@ -1,5 +1,6 @@
 import logging
 
+from core.bot_protection import protect, require_human
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import signing
@@ -101,6 +102,8 @@ class PublicDeletionRequestView(APIView):
     def post(self, request):
         if (limited := _limited(request, "acct-del-public", 5)):
             return limited
+        if (blocked := require_human(request, "account_deletion")):
+            return blocked
         email = str(request.data.get("email", "")).strip().lower()
         generic = Response({"detail": "If an account exists for that email, we have sent a confirmation link. It is valid for 24 hours."})
         if not email or "@" not in email or len(email) > 254:

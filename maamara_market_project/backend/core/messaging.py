@@ -11,6 +11,7 @@ from PIL import Image, UnidentifiedImageError
 
 from order.views import IsAuthenticatedOrVisitor
 from .models import ActivityLog, Conversation, DirectMessage, Notification, SupportMessage
+from core.bot_protection import MethodScopedThrottleMixin, limit_methods
 
 User = get_user_model()
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
@@ -326,6 +327,7 @@ def messaging_conversations(request):
 
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticatedOrVisitor])
+@limit_methods("messages")
 def messaging_messages(request, conversation_id):
     conversation = get_object_or_404(Conversation, pk=conversation_id)
     if not _conversation_allowed(request, conversation):

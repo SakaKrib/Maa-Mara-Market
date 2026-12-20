@@ -85,6 +85,7 @@ jobs:
         env:
           VITE_BUILD_TARGET: mobile
           VITE_APP_LINK_HOSTS: ${{ env.APP_LINK_HOSTS }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY || secrets.TURNSTILE_SITE_KEY || '' }}
           VITE_PUBLIC_PATH_PREFIX: ${{ env.MOBILE_API_PATH_PREFIX }}
           VITE_API_URL: ${{ env.MOBILE_API_URL }}${{ env.MOBILE_API_PATH_PREFIX }}
           VITE_ROUTER_BASENAME: /
@@ -189,6 +190,7 @@ jobs:
         env:
           VITE_BUILD_TARGET: mobile
           VITE_APP_LINK_HOSTS: ${{ env.APP_LINK_HOSTS }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY || secrets.TURNSTILE_SITE_KEY || '' }}
           VITE_PUBLIC_PATH_PREFIX: ${{ env.MOBILE_API_PATH_PREFIX }}
           VITE_API_URL: ${{ env.MOBILE_API_URL }}${{ env.MOBILE_API_PATH_PREFIX }}
           VITE_ROUTER_BASENAME: /
@@ -926,6 +928,7 @@ jobs:
         env:
           VITE_BUILD_TARGET: mobile
           VITE_APP_LINK_HOSTS: ${{ env.APP_LINK_HOSTS }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY || secrets.TURNSTILE_SITE_KEY || '' }}
           VITE_PUBLIC_PATH_PREFIX: ${{ env.MOBILE_API_PATH_PREFIX }}
           VITE_API_URL: ${{ env.MOBILE_API_URL }}${{ env.MOBILE_API_PATH_PREFIX }}
           VITE_ROUTER_BASENAME: /

@@ -13,6 +13,7 @@ from . import moderation as svc
 from .models import ContentReport, UserBlock
 from .permissions import IsAuthenticatedOrVisitor
 from .ratelimit import client_ip, hit
+from core.bot_protection import MethodScopedThrottleMixin, limit_methods
 
 User = get_user_model()
 
@@ -23,8 +24,9 @@ def _limited(request, scope, limit, window=3600):
     return None
 
 
-class ReportContentView(APIView):
+class ReportContentView(MethodScopedThrottleMixin, APIView):
     """POST /api/moderation/reports/ — any signed-in user or cookie-bound visitor."""
+    throttle_scope = "reports"
     permission_classes = [IsAuthenticatedOrVisitor]
 
     def get(self, request):

@@ -19,6 +19,7 @@ from order.views import IsAuthenticatedOrVisitor
 from .services import PesaPalService
 from order.Payment import create_paypal_order
 from order.Base import get_usd_to_kes_rate
+from core.bot_protection import MethodScopedThrottleMixin, limit_methods
 
 
 def _complete_with_credit(user, visitor_id, billing, item_snapshots, shipping, payment_method, full_total, quote):
@@ -69,6 +70,7 @@ def _complete_with_credit(user, visitor_id, billing, item_snapshots, shipping, p
 @api_view(["POST"])
 @permission_classes([IsAuthenticatedOrVisitor])
 @transaction.atomic
+@limit_methods("orders")
 def checkout_view(request):
     serializer = CheckoutSerializer(data=request.data)
     if not serializer.is_valid():

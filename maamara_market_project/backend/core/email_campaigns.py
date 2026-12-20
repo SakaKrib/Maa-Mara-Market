@@ -20,6 +20,7 @@ from channels.layers import get_channel_layer
 from .email_branding import logo_data_uri
 from .models import EmailCampaign, EmailCampaignRecipient, NewsletterSubscriber
 from core.public_urls import frontend_base
+from core.bot_protection import protect, require_human
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +51,7 @@ def _subscriber_payload(row):
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@protect("newsletter")
 def newsletter_subscribe(request):
     email = str(request.data.get("email", "")).strip().lower()
     consent = request.data.get("consent")

@@ -15,6 +15,8 @@ from order.models import CheckoutSession, Transaction
 from order.order_completion import complete_paid_order, broadcast_checkout_payment_status
 from order.views import IsAuthenticatedOrVisitor
 from .callback_security import callback_token_ok, stk_query_confirms
+from core.bot_protection import require_human, phone_prompt_limited, phone_limited_response
+from core.bot_protection import limit_methods
 
 logger = logging.getLogger(__name__)
 
@@ -162,9 +164,15 @@ def _metadata(callback):
 @api_view(["POST"])
 @permission_classes([IsAuthenticatedOrVisitor])
 @transaction.atomic
+@limit_methods("orders")
 def mpesa_stk_push(request):
+    if (blocked := require_human(request, "mpesa_stk")):
+        return blocked
     checkout_id = request.data.get("checkout_id")
     phone = request.data.get("phone")
+
+    if phone and phone_prompt_limited(phone):
+        return phone_limited_response()
 
     if not checkout_id or not phone:
         return Response(

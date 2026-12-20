@@ -19,6 +19,8 @@ class RequestPasswordReset(APIView):
     throttle_classes = [PasswordResetThrottle]
 
     def post(self, request):
+        if (blocked := require_human(request, "password_reset")):
+            return blocked
         email = request.data.get("email")
 
         user = User.objects.filter(email=email).first()
@@ -58,6 +60,7 @@ class RequestPasswordReset(APIView):
 from django.utils.http import urlsafe_base64_decode
 from django.contrib.auth.tokens import default_token_generator
 from core.public_urls import frontend_base
+from core.bot_protection import protect, require_human
 
 class ResetPasswordConfirm(APIView):
     throttle_classes = [PasswordResetThrottle]

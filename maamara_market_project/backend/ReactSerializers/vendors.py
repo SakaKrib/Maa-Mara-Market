@@ -53,6 +53,7 @@ from vendorDashboard.draft_service import (
 from .item_deduplication import find_duplicate_item
 from .category_taxonomy import resolve_item_taxonomy
 from core.public_urls import frontend_base
+from core.bot_protection import protect, require_human
 
 
 
@@ -585,6 +586,7 @@ def convert_decimal(obj):
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 @permission_classes([IsAuthenticated])
 @transaction.atomic
+@protect("vendor_application")
 def submit_vendor_request(request):
     user = request.user
     decoded = {}
@@ -793,6 +795,7 @@ def verify_otp_vendor(request):
 # resend otp for vendor
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
+@protect("resend_otp")
 def resend_vendor_otp(request):
     """
     Resend vendor OTP if expired or not set.

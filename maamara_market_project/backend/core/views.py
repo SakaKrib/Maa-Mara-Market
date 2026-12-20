@@ -35,6 +35,8 @@ import string
 import logging
 import uuid
 from shop.sanitizers import sanitize_rich_text
+from core.bot_protection import protect, require_human
+from core.bot_protection import MethodScopedThrottleMixin, limit_methods
 
 logger = logging.getLogger(__name__)
 
@@ -284,6 +286,8 @@ def _support_payload(ticket):
 @api_view(["GET", "POST"])
 @permission_classes([AllowAny])
 def support_messages(request):
+    if request.method == "POST" and (blocked := require_human(request, "support")):
+        return blocked
     if request.method == "GET":
         if not request.user.is_authenticated or not request.user.is_staff:
             return Response({"detail": "Admin access required."}, status=status.HTTP_403_FORBIDDEN)
@@ -840,7 +844,8 @@ def products_by_subcategory(request, subcategory_id):
 # -------------------------------
 # Review viewset
 # -------------------------------
-class ReviewViewSet(viewsets.ModelViewSet):
+class ReviewViewSet(MethodScopedThrottleMixin, viewsets.ModelViewSet):
+    throttle_scope = "reviews"
     serializer_class = ReviewSerializer
     permission_classes = [IsAuthenticatedOrVisitor]
 

@@ -37,6 +37,7 @@ from allauth.socialaccount.models import SocialAccount
 from .registration import register, verify_otp_register_otp, resend_otp_register_otp
 
 from django.contrib.auth import get_user_model
+from core.bot_protection import login_guard
 
 
 logger = logging.getLogger(__name__)
@@ -428,6 +429,7 @@ class HybridCheckAuthView(APIView):
 logger = logging.getLogger("ReactSerializers.users")
 
 @rate_limit("login", 10, 60)
+@login_guard
 @require_http_methods(["POST"])
 def login_view(request):
     """Authenticate a customer, vendor, or admin by case-insensitive email or username."""

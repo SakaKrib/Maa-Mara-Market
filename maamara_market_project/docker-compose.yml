@@ -167,6 +167,7 @@ services:
         # fall back to frontend/.env in the Docker build context.
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
         VITE_GOOGLE_IOS_CLIENT_ID: ${VITE_GOOGLE_IOS_CLIENT_ID:-}
+        VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:-}
         VITE_PUBLIC_BASE_PATH: /maamara/
         VITE_ROUTER_BASENAME: /maamara
     restart: unless-stopped
