@@ -230,9 +230,11 @@ api.interceptors.response.use(
     ) {
       originalRequest._turnstileRetried = true;
       try {
-        setHeader(originalRequest, "X-Turnstile-Token", await getTurnstileToken(payload.action));
+        setHeader(originalRequest, "X-Turnstile-Token", await getTurnstileToken(payload.action, { visible: true }));
         return api(originalRequest);
-      } catch {
+      } catch (turnstileError) {
+        if (turnstileError?.response) return Promise.reject(turnstileError); // the retried request itself failed
+        error.turnstileError = turnstileError?.message || "unknown error";
         return Promise.reject(error);
       }
     }

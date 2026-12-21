@@ -13,6 +13,7 @@ import { useAuth } from "../src/cmponents/Auth/AuthContext/Context"
 import { Eye, EyeOff } from "lucide-react"
 import { FaApple } from "react-icons/fa"
 import AppSnackbar from "./ui/app-snackbar";
+import { turnstileEnabled } from "../src/Services/turnstile";
 
 // Fetch the CSRF token returned by Django. The frontend origin cannot reliably
 // read a backend-origin csrftoken cookie with document.cookie.
@@ -44,7 +45,7 @@ export function LoginForm({ className, ...props }) {
   const { refreshAuth } = useAuth()
   
   // Snackbar state
-  const [snackbar, setSnackbar] = useState({ open: false, message: "" })
+  const [snackbar, setSnackbar] = useState({ open: false, severity: "error", message: "" })
 
   // Get redirect path after login (fallback to home page)
   const from = location.state?.from || "/"
@@ -92,7 +93,7 @@ export function LoginForm({ className, ...props }) {
     } catch (err) {
       const msg = err?.message || "Unable to complete Google sign-in. Please try again.";
       setError(msg);
-      setSnackbar({ open: true, message: msg });
+      setSnackbar({ open: true, severity: "error", message: msg });
     } finally {
       setLoading(false);
     }
@@ -114,7 +115,7 @@ export function LoginForm({ className, ...props }) {
     } catch (err) {
       const msg = err?.message || "Unable to complete Apple sign-in. Please try again.";
       setError(msg);
-      setSnackbar({ open: true, message: msg });
+      setSnackbar({ open: true, severity: "error", message: msg });
     } finally {
       setLoading(false);
     }
@@ -128,14 +129,14 @@ export function LoginForm({ className, ...props }) {
     if (!username || !password) {
       const msg = "Email/username and password are required."
       setError(msg)
-      setSnackbar({ open: true, message: msg })
+      setSnackbar({ open: true, severity: "error", message: msg })
       return
     }
 
     if (!csrfReady || !csrfToken) {
       const msg = "Security token is still loading. Please try again."
       setError(msg)
-      setSnackbar({ open: true, message: msg })
+      setSnackbar({ open: true, severity: "error", message: msg })
       return
     }
 
@@ -158,7 +159,7 @@ export function LoginForm({ className, ...props }) {
       if (!data?.success) {
         const msg = data?.error || data?.detail || "Login failed. Please try again."
         setError(msg)
-        setSnackbar({ open: true, message: msg })
+        setSnackbar({ open: true, severity: "error", message: msg })
         return
       }
 
@@ -168,7 +169,7 @@ export function LoginForm({ className, ...props }) {
       if (!authData?.isAuthenticated || !authData?.user) {
         const msg = "Your credentials were accepted, but we could not confirm your signed-in session. Please try again."
         setError(msg)
-        setSnackbar({ open: true, message: msg })
+        setSnackbar({ open: true, severity: "error", message: msg })
         return
       }
 
@@ -182,7 +183,11 @@ export function LoginForm({ className, ...props }) {
       if (status === 401) {
         msg = err.response?.data?.error === "Invalid credentials" ? "Invalid email/username or password. Please check your credentials and try again." : (err.response?.data?.error || "Invalid email/username or password. Please check your credentials and try again.")
       } else if (status === 403 && err.response?.data?.captcha_required) {
-        msg = err.response?.data?.error || "Please complete the quick security check and try again."
+        msg = err.turnstileError
+          ? `The security check could not be completed (${err.turnstileError}). Please try again.`
+          : !turnstileEnabled()
+            ? "A security check is required, but this version of the app was built without it. Please update the app or use the website."
+            : err.response?.data?.error || "Please complete the quick security check and try again."
       } else if (status === 403) {
         msg = "You are not authorized to log in with these credentials."
       } else if (status >= 500) {
@@ -190,7 +195,7 @@ export function LoginForm({ className, ...props }) {
       }
 
       setError(msg)
-      setSnackbar({ open: true, message: msg })
+      setSnackbar({ open: true, severity: "error", message: msg })
     } finally {
       setLoading(false)
     }

@@ -163,7 +163,7 @@ const RegistrationForm = () => {
       }
     } catch (err) {
       console.error("Registration error:", err)
-      const errorMsg = err.response?.data?.message || "Something went wrong. Please try again."
+      const errorMsg = err.response?.data?.message || err.response?.data?.error || "Something went wrong. Please try again."
       setError(errorMsg)
       setSnackbar({ open: true, severity: "error", message: errorMsg })
     } finally {

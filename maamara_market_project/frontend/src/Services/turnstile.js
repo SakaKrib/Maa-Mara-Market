@@ -58,10 +58,12 @@ function createOverlay() {
  * Resolve a one-time Turnstile token bound to `action` (e.g. "signup").
  * Resolves "" when protection is off. Rejects if the check fails or times out.
  */
-export async function getTurnstileToken(action) {
+export async function getTurnstileToken(action, { visible = false } = {}) {
   if (!SITE_KEY) return "";
   const turnstile = await loadScript();
   const { overlay, holder } = createOverlay();
+  // A check the server explicitly asked for is always shown, so people see what to do.
+  if (visible) overlay.style.display = "flex";
 
   return new Promise((resolve, reject) => {
     let widgetId = null;
@@ -82,7 +84,7 @@ export async function getTurnstileToken(action) {
       widgetId = turnstile.render(holder, {
         sitekey: SITE_KEY,
         action,
-        appearance: "interaction-only",
+        appearance: visible ? "always" : "interaction-only",
         retry: "auto",
         callback: (token) => finish(resolve, token),
         "error-callback": () => finish(reject, new Error("Security check failed")),
