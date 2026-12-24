@@ -187,7 +187,9 @@ export function LoginForm({ className, ...props }) {
           ? `The security check could not be completed (${err.turnstileError}). Please try again.`
           : !turnstileEnabled()
             ? "A security check is required, but this version of the app was built without it. Please update the app or use the website."
-            : err.response?.data?.error || "Please complete the quick security check and try again."
+            : err.response?.data?.detail
+              ? `The security check was rejected (${err.response.data.detail}). Please try again.`
+              : err.response?.data?.error || "Please complete the quick security check and try again."
       } else if (status === 403) {
         msg = "You are not authorized to log in with these credentials."
       } else if (status >= 500) {

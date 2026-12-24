@@ -12,6 +12,7 @@ import functools
 import json
 import logging
 import re
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -54,11 +55,15 @@ def _request_token(request):
     return ""
 
 
+_last_detail = threading.local()
+
+
 def verify_turnstile(request, action):
     """Return (ok, code). ok is True when the visitor passed (or protection is off).
 
     code is one of: "", "captcha_required", "captcha_failed", "captcha_unavailable".
     """
+    _last_detail.value = ""
     secret = (getattr(settings, "TURNSTILE_SECRET_KEY", "") or "").strip()
     if not secret:
         return True, ""
@@ -86,14 +91,17 @@ def verify_turnstile(request, action):
 
     if not result.get("success"):
         logger.info("Turnstile rejected a token for %s: %s", action, result.get("error-codes"))
+        _last_detail.value = ", ".join(str(c) for c in (result.get("error-codes") or []))[:120]
         return False, "captcha_failed"
     # Tokens are bound to the action they were issued for.
     if result.get("action") != action:
         logger.info("Turnstile action mismatch: expected %s got %s", action, result.get("action"))
+        _last_detail.value = "action-mismatch"
         return False, "captcha_failed"
     allowed = getattr(settings, "TURNSTILE_ALLOWED_HOSTNAMES", []) or []
     if allowed and (result.get("hostname") or "").lower() not in allowed:
         logger.info("Turnstile hostname not allowed: %s", result.get("hostname"))
+        _last_detail.value = "hostname-not-allowed"
         return False, "captcha_failed"
     return True, ""
 
@@ -119,6 +127,7 @@ def require_human(request, action):
             "captcha_required": True,
             "code": code,
             "action": action,
+            "detail": getattr(_last_detail, "value", ""),
             "error": "Please complete the quick security check and try again.",
         },
         status=403,

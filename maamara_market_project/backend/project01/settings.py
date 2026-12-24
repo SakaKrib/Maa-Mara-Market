@@ -409,6 +409,10 @@ SIMPLE_JWT = {
 # Keep these origins in addition to the configurable website origins.
 NATIVE_WEBVIEW_ORIGINS = ["https://localhost", "capacitor://localhost", "ionic://localhost"]
 
+# The Turnstile token travels in this custom header, so cross-origin callers (the apps) must be allowed to send it.
+from corsheaders.defaults import default_headers as _cors_default_headers
+CORS_ALLOW_HEADERS = list(_cors_default_headers) + ["x-turnstile-token"]
+
 CORS_ALLOWED_ORIGINS = list(dict.fromkeys([
     *[
         origin.strip().rstrip("/")
