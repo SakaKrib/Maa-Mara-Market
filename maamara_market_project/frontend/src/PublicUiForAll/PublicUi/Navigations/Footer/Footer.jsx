@@ -131,7 +131,7 @@ const Footer = () => {
             <div>
               <h3>Shop</h3>
               <Link to="/list">All products</Link>
-              <Link to="/organic">Organic</Link>
+              <Link to="/filter-category?section=organic">Organic</Link>
               <Link to="/blogs">Journal</Link>
               <Link to="/filter-category">Featured</Link>
               <Link to="/shopping-cart">Cart</Link>
@@ -160,7 +160,7 @@ const Footer = () => {
                 </button>
               )}
               <Link to="/send-invitation">Invite friends</Link>
-              <Link to="/chat">Chat with us</Link>
+              <Link to="/messages">Chat with us</Link>
               <Link to="/support">Support</Link>
               <Link to="/support">Help</Link>
             </div>

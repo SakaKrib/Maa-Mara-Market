@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import MobileWishlistModal from "../../../Navigations/Footer/MobileModals/MobileWishList";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../../../cmponents/Auth/AuthContext/Context";
 import { useCategories } from "./SectionHook";
@@ -91,6 +92,7 @@ const MobileNavigationDrawer = ({ open, onClose, nativeApp = false }) => {
   const isVendor = user?.role === "vendor";
   const canBecomeVendor = isAuthenticated && !isAdmin && !isVendor;
   const [expandedCategory, setExpandedCategory] = useState(null);
+  const [wishlistOpen, setWishlistOpen] = useState(false);
 
   const departments = useMemo(() => {
     const section =
@@ -386,7 +388,7 @@ const MobileNavigationDrawer = ({ open, onClose, nativeApp = false }) => {
             <button type="button" onClick={() => go("/blogs")} className={itemClass}>
               <span className="flex items-center gap-3"><Newspaper size={19} strokeWidth={1.8} />Journal</span>
             </button>
-            <button type="button" onClick={() => go("/filter-category")} className={itemClass}>
+            <button type="button" onClick={() => { onClose?.(); setWishlistOpen(true); }} className={itemClass}>
               <span className="flex items-center gap-3"><Heart size={19} strokeWidth={1.8} />Wishlist</span>
             </button>
             <button type="button" onClick={() => go("/filter-category")} className={itemClass}>
@@ -409,7 +411,7 @@ const MobileNavigationDrawer = ({ open, onClose, nativeApp = false }) => {
               <div className="mm-mobile-drawer-section mm-mobile-footer-links">
                 <div className="mm-mobile-drawer-section-title">Shop</div>
                 <DrawerFooterLink to="/list" icon={ShoppingBag} onClick={onClose}>All products</DrawerFooterLink>
-                <DrawerFooterLink to="/organic" icon={Leaf} onClick={onClose}>Organic</DrawerFooterLink>
+                <DrawerFooterLink to="/filter-category?section=organic" icon={Leaf} onClick={onClose}>Organic</DrawerFooterLink>
                 <DrawerFooterLink to="/blogs" icon={Newspaper} onClick={onClose}>Journal</DrawerFooterLink>
                 <DrawerFooterLink to="/filter-category" icon={Star} onClick={onClose}>Featured</DrawerFooterLink>
                 <DrawerFooterLink to="/shopping-cart" icon={ShoppingCart} onClick={onClose}>Cart</DrawerFooterLink>
@@ -439,6 +441,7 @@ const MobileNavigationDrawer = ({ open, onClose, nativeApp = false }) => {
           )}
         </nav>
       </aside>
+      <MobileWishlistModal open={wishlistOpen} onClose={() => setWishlistOpen(false)} />
     </>
   );
 };

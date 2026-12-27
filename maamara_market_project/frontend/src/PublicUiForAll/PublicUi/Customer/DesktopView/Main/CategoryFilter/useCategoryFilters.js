@@ -74,14 +74,10 @@ const useCategoryFilters = () => {
     });
   }, [categoryFromUrl]);
 
-  useEffect(() => {
-    if (!sectionNameFromUrl || !Array.isArray(filters?.sections)) return;
-    const match = filters.sections.find((section) => String(section.name || "").toLowerCase() === sectionNameFromUrl);
-    if (!match) return;
-    setSelectedFilters((prev) => (
-      prev.sections.length === 1 && prev.sections[0] === match.id ? prev : { ...prev, sections: [match.id] }
-    ));
-  }, [filters, sectionNameFromUrl]);
+  // With ?section=organic, wait until that section has been ticked before the first
+  // product request, so shoppers never see a flash of unfiltered products.
+  const [sectionResolved, setSectionResolved] = useState(false);
+  useEffect(() => { setSectionResolved(false); }, [sectionNameFromUrl]);
 
   const [products, setProducts] = useState([]);
   const [nextUrl, setNextUrl] = useState(null);
@@ -91,6 +87,19 @@ const useCategoryFilters = () => {
   const [loadingFilters, setLoadingFilters] = useState(true);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!sectionNameFromUrl || loadingFilters) return;
+    const match = Array.isArray(filters?.sections)
+      ? filters.sections.find((section) => String(section.name || "").toLowerCase() === sectionNameFromUrl)
+      : null;
+    if (match) {
+      setSelectedFilters((prev) => (
+        prev.sections.length === 1 && prev.sections[0] === match.id ? prev : { ...prev, sections: [match.id] }
+      ));
+    }
+    setSectionResolved(true);
+  }, [filters, loadingFilters, sectionNameFromUrl]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -179,10 +188,11 @@ const useCategoryFilters = () => {
   }, []);
 
   useEffect(() => {
+    if (sectionNameFromUrl && !sectionResolved) return undefined;
     const controller = new AbortController();
     fetchProducts(buildProductsUrl(selectedFilters, 1, fixedParams), controller.signal);
     return () => controller.abort();
-  }, [selectedFilters, fixedParams, fetchProducts]);
+  }, [selectedFilters, fixedParams, fetchProducts, sectionNameFromUrl, sectionResolved]);
 
   const goToPage = useCallback((page) => {
     if (!Number.isInteger(page) || page < 1) return;

@@ -3,7 +3,7 @@ import {
   CircularProgress,
   ThemeProvider,
 } from "@mui/material";
-import { Routes, Route, useNavigate } from "react-router-dom";
+import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./cmponents/Auth/AuthContext/Context";
 import { ColourModeContext, useMode } from "./theme";
 import BridgeToHTML from "./globalHtml";
@@ -139,7 +139,6 @@ import SubcategoryProducts from "./PublicUiForAll/PublicUi/Customer/DesktopView/
 import LegalPage from "./PublicUiForAll/PublicUi/Legal/LegalPage";
 import DeleteAccountPage from "./PublicUiForAll/PublicUi/Legal/DeleteAccountPage";
 import OffersPage from "./PublicUiForAll/PublicUi/Customer/DesktopView/Main/Trending/OffersPage";
-import OrganicPage from "./PublicUiForAll/PublicUi/Customer/DesktopView/Main/Trending/OrganicAdvert/OrganicPage";
 import ResetPassword from "./cmponents/Auth/AdminLogin/ResetLink";
 import ForgotPassword from "./cmponents/Auth/AdminLogin/RecoverPassword";
 import SalesPage from "./cmponents/Admin/AdminAccounts/Reports/SalesStatsPage";
@@ -292,7 +291,7 @@ function AppContent() {
                 <Route path="profile" element={<PublicProfile />} />
                 <Route path="otp-vendor-verification" element={<OTPVerification />} />
                 <Route path="shopping-cart" element={<CartPage />} />
-                <Route path="organic" element={<OrganicPage />} />
+                <Route path="organic" element={<Navigate to="/filter-category?section=organic" replace />} />
                 <Route path="request-returns" element={<RequestReturnForm />} />
                 <Route path="careers/jobs" element={<CareerPage />} />
                 <Route path="careers/:id" element={<CareerDetails />} />
